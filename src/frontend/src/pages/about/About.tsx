@@ -1,125 +1,29 @@
-import React from 'react';
-import { Link } from '@tanstack/react-router';
-import './styles.css';
-import GitHubContributionsCalendar from '../../components/GitHubContributionsCalendar';
-
-const About: React.FC = () => {
+export default function About() {
   return (
-    <main className="about-page">
-      <section className="about-hero">
-        <div className="hero-left">
-          <div className="brand-row">
-            <picture>
-              <source srcSet="/carmax2.avif" type="image/avif" />
-              <source srcSet="/carmax2.webp" type="image/webp" />
-              <img
-                src="/carmax2.jpg"
-                alt="CarMax logo"
-                className="brand-logo"
-                width={80}
-                height={80}
-                decoding="async"
-              />
-            </picture>
-            <h1 className="hero-name">Joey Rubas</h1>
-          </div>
-
-          <h2 className="hero-title">Building Reliable, Scalable Web Apps</h2>
-          <p className="hero-subhead">Software Engineer I — CarMax</p>
-
-          <p className="hero-body">
-            Full-stack developer focused on clean architecture, real-world
-            reliability, and shipping product fast. UVA grad in CS + Math.
-            Currently growing enterprise skills, one release at a time.
-          </p>
-
-          <div className="cta-row">
-            <Link className="btn primary" to="/resume">
-              View Resume
-            </Link>
-            <a className="btn ghost" href="https://www.linkedin.com/in/joeymrubas/">
-              Contact
-            </a>
-          </div>
-
-          <div className="social-row">
-            <a
-              href="https://github.com/JoeyRubas"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Github"
-            >
-              <img
-                src="/github.svg"
-                alt="GitHub"
-                className="social-icon"
-                width={36}
-                height={36}
-                decoding="async"
-              />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/joeymrubas/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-            >
-              <picture>
-                <source srcSet="/linkedin.avif" type="image/avif" />
-                <source srcSet="/linkedin.webp" type="image/webp" />
-                <img
-                  src="/linkedin.png"
-                  alt=""
-                  className="social-icon"
-                  width={36}
-                  height={36}
-                  decoding="async"
-                />
-              </picture>
-            </a>
-          </div>
-        </div>
-        <div className="hero-right">
-          <div className="photo-wrap">
-            <picture>
-              <source srcSet="/college-graduate.avif" type="image/avif" />
-              <source srcSet="/college-graduate.webp" type="image/webp" />
-              <img
-                src="/college-graduate.png"
-                alt="Joey portrait"
-                className="hero-photo"
-                width={350}
-                height={350}
-                fetchPriority="high"
-                decoding="async"
-              />
-            </picture>
-          </div>
-        </div>
-      </section>
-      <section className="gh-calender">
-        <GitHubContributionsCalendar />
-      </section>
-      <section className="quick-facts">
-        <div className="fact">
-          <span className="fact-kicker">Core</span>
-          <span className="fact-text">
-            Python • Django • DotNET • TypeScript
-          </span>
-        </div>
-        <div className="fact">
-          <span className="fact-kicker">Cloud</span>
-          <span className="fact-text">Azure • AWS • CI/CD</span>
-        </div>
-        <div className="fact">
-          <span className="fact-kicker">Focus</span>
-          <span className="fact-text">
-            Reliability • Performance • Developer UX
-          </span>
-        </div>
-      </section>
-    </main>
+    <article className="sub">
+      <h1>About me</h1>
+      <p>
+        I’m Joey Rubas, a Systems Engineer on Cloudflare’s Deploy at Scale team
+        in Washington, DC. I work on how configuration changes get from one
+        service to another, and how to keep that process fast and reliable.
+      </p>
+      <p>
+        At the University of Virginia, I studied computer science and
+        mathematics as an Echols Scholar. I also competed in parliamentary
+        debate and ranked third nationally.
+      </p>
+      <p>
+        I’ve been on both sides of a tournament. As a debater, I’d refresh the
+        pairings page to see where to go next. As a maintainer of MIT-TAB, I
+        worked on keeping that page fast when everyone did the same thing.
+      </p>
+      <p>
+        I’m the first two-time recipient of the American Parliamentary Debate
+        Association’s Distinguished Service Award. I’ve also been selected to
+        write topics for Harvard’s tournament and the North American Debating
+        Championship.
+      </p>
+      <a href="mailto:joeymrubas@gmail.com">joeymrubas@gmail.com</a>
+    </article>
   );
-};
-
-export default About;
+}

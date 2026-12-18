@@ -1,127 +1,113 @@
-html, body { height: 100%; }
-body { margin: 0; overflow-x: hidden; }
-body.landing-page-active { overflow: hidden; }
-
-.fixed-under-header {
-  position: fixed;
-  top: 72px;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: auto;
-  z-index: 0;
-}
-
-.landing-swiper {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  contain: layout style;
-}
-
-.landing-slides-track {
-  width: 100%;
-  height: 100%;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-  backface-visibility: hidden;
-}
-
-.landing-slide {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.slide-content {
-  height: 100%;
-  display: flex;
-}
-
-.landing-minipage {
-  height: 100%;
-  width: 100%;
-  position: relative;
+.hero {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-  padding-left: 5%;
-}
-
-.landing-minipage > * { min-height: 0; min-width: 0; }
-
-.landing-header {
-  width: 45vw;
-  height: 100%;
-  display: flex;
+  grid-template-columns: 57% 43%;
   align-items: center;
+  padding: 6.4cqw 0 5.5cqw;
 }
-
-.minipage-visual {
+.hero h1 {
+  white-space: nowrap;
+}
+.title {
+  font-size: 3.52cqw;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+.focus {
+  font-size: clamp(15px, 2.04cqw, 24px);
+  line-height: 1.4;
+  margin-top: 0.62em;
+  color: var(--secondary-ink);
+  max-width: 29ch;
+}
+.index {
+  border-top: 2px solid;
+  border-bottom: 2px solid;
+}
+details + details {
+  border-top: 1px solid var(--line);
+}
+summary strong {
+  font-size: clamp(17px, 2.28cqw, 27px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+summary span {
+  color: var(--secondary-ink);
+  font-size: clamp(14px, 1.84cqw, 21px);
+}
+summary:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+  text-decoration-thickness: 1px;
+}
+.detail {
+  margin: 0 6% 2.45cqw calc(27% + 1cqw);
+  max-width: 56ch;
+}
+.detail a {
+  display: inline-block;
+  font-size: 0.93em;
+  margin-top: 0.8em;
+  font-weight: 600;
+}
+mark {
+  color: inherit;
+  background: var(--accent);
+  font-weight: 700;
+  padding: 0 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.education {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 90%;
-  height: 90%;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25em 1em;
+  flex-wrap: wrap;
+  font-size: clamp(14px, 1.7cqw, 19px);
+  padding: 2.6cqw 0 0;
 }
-
-.big-text {
-  font-family: 'Anton', sans-serif;
-  font-size: 8vw;
-  font-weight: 400;
-  line-height: 1;
-  text-transform: uppercase;
+.education b {
+  font-weight: 650;
 }
-
-.animated-text {
-  display: flex;
-  flex-direction: column;
-  transition: opacity 0.45s ease-out, transform 0.45s ease-out;
-}
-.animated-text.is-immediate {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-.animated-text.is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-.animated-text.is-hidden {
-  opacity: 0;
-  transform: translate3d(0, 28px, 0);
-}
-.text-line { display: block; line-height: 1; }
-
-@media (orientation: landscape) {
-  .landing-minipage.flip-on-wide .landing-header { order: 2; }
-  .landing-minipage.flip-on-wide .minipage-visual { order: 1; }
-  .big-text { font-size: 8vw !important; line-height: 1 !important; }
-}
-
-@media (orientation: portrait) {
-  .big-text { font-size: min(14vw, calc((100vh - 72px) * 0.09)) !important; line-height: 1.2 !important; }
-  .landing-swiper .landing-minipage {
-    grid-template-rows: minmax(0, 4fr) minmax(0, 6fr);
+@container (max-width:630px) {
+  .hero {
+    display: flex;
+    align-items: start;
+    flex-direction: column;
+    padding: 9cqw 0 10cqw;
+    gap: 5cqw;
   }
-  .landing-minipage {
-    grid-template-columns: 1fr;
-    grid-template-rows: 4fr 6fr;
-    padding-left: 0;
+  .hero h1 {
+    font-size: 19.7cqw;
   }
-  .landing-header {
-    width: 100%;
-    height: 100%;
-    justify-content: center;
-    text-align: center;
+  .identity {
+    display: contents;
   }
-  .minipage-visual {
-    margin: 0 auto;
-    width: 90%;
-    height: 90%;
-    overflow: hidden;
-    padding-bottom: 1vh;
-    box-sizing: border-box;
+  .hero .links {
+    margin: 0;
+    order: 3;
+  }
+  .title {
+    font-size: clamp(21px, 5.7cqw, 31px);
+  }
+  .title br {
+    display: none;
+  }
+  .focus {
+    max-width: 36ch;
+    margin-top: 0.4em;
+    font-size: clamp(15px, 4.1cqw, 20px);
+  }
+  summary span {
+    grid-column: 1;
+  }
+  .detail {
+    margin: 0 0 20px;
+  }
+  .education {
+    display: grid;
+    margin-top: 12px;
   }
 }
-
-.landing-background { display: contents; }

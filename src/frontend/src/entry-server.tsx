@@ -13,61 +13,62 @@ export interface PrerenderRouteMeta {
   title: string;
   description: string;
   cssEntryHints: string[];
-  preloads?: { href: string; as: string; type?: string; fetchpriority?: string }[];
+  preloads?: {
+    href: string;
+    as: string;
+    type?: string;
+    fetchpriority?: string;
+  }[];
 }
 
 export function getPrerenderRoutes(): PrerenderRouteMeta[] {
   const routes: PrerenderRouteMeta[] = [
     {
       path: '/',
-      title: 'Joey Rubas',
+      title: 'Joey Rubas · Systems Engineer at Cloudflare',
       description:
-        'Joey Rubas — Full-stack software engineer bringing legacy applications back to life and scaling services to enterprise demands.',
+        'Joey Rubas, Systems Engineer at Cloudflare specializing in system design and performance optimization.',
       cssEntryHints: ['src/routes/index.tsx', 'src/pages/landing/Landing.tsx'],
-      preloads: [
-        { href: '/old-site.avif', as: 'image', type: 'image/avif', fetchpriority: 'high' },
-        { href: '/modern-site.avif', as: 'image', type: 'image/avif', fetchpriority: 'high' },
-      ],
     },
     {
       path: '/landing',
-      title: 'Joey Rubas',
+      title: 'Joey Rubas · Systems Engineer at Cloudflare',
       description:
-        'Joey Rubas — Full-stack software engineer building reliable, scalable web applications.',
-      cssEntryHints: ['src/routes/landing.tsx', 'src/pages/landing/Landing.tsx'],
-      preloads: [
-        { href: '/old-site.avif', as: 'image', type: 'image/avif', fetchpriority: 'high' },
-        { href: '/modern-site.avif', as: 'image', type: 'image/avif', fetchpriority: 'high' },
+        'Joey Rubas, Systems Engineer at Cloudflare specializing in system design and performance optimization.',
+      cssEntryHints: [
+        'src/routes/landing.tsx',
+        'src/pages/landing/Landing.tsx',
       ],
     },
     {
       path: '/about',
       title: 'About — Joey Rubas',
       description:
-        'About Joey Rubas — Software Engineer I at CarMax, UVA CS + Math graduate.',
+        'Joey Rubas, Systems Engineer at Cloudflare, University of Virginia graduate and two-time APDA Distinguished Service Award recipient.',
       cssEntryHints: ['src/routes/about.tsx', 'src/pages/about/About.tsx'],
-      preloads: [
-        { href: '/college-graduate.avif', as: 'image', type: 'image/avif', fetchpriority: 'high' },
-      ],
     },
     {
       path: '/skills',
       title: 'Skills — Joey Rubas',
       description:
-        'Technical skills and experience across Python, Django, .NET, TypeScript, React, Azure, and AWS.',
+        'System design, performance optimization and infrastructure experience with Go, Rust, PostgreSQL and Kubernetes.',
       cssEntryHints: ['src/routes/skills.tsx', 'src/pages/skills/Skills.tsx'],
     },
     {
       path: '/projects',
       title: 'Projects — Joey Rubas',
       description:
-        'Showcase of software engineering projects built by Joey Rubas.',
-      cssEntryHints: ['src/routes/projects.tsx', 'src/pages/projects/Projects.tsx'],
+        'Engineering work on MIT-TAB, APDA Standings and other open-source projects by Joey Rubas.',
+      cssEntryHints: [
+        'src/routes/projects.tsx',
+        'src/pages/projects/Projects.tsx',
+      ],
     },
     {
       path: '/resume',
       title: 'Resume — Joey Rubas',
-      description: 'Resume of Joey Rubas, Software Engineer.',
+      description:
+        'Resume of Joey Rubas, Systems Engineer at Cloudflare. View or download the one-page PDF.',
       cssEntryHints: ['src/routes/resume.tsx', 'src/pages/resume/Resume.tsx'],
     },
   ];

@@ -149,6 +149,12 @@ for (const route of routes) {
   renderedCount++;
 }
 
+// CI compiles the LaTeX before Vite runs. Local builds use the checked-in PDF.
+const resume = path.join(distDir, 'resume', 'JoeyResume.pdf');
+if (!fs.existsSync(resume)) {
+  fs.copyFileSync(path.join(distDir, 'resume', 'resume-dev.pdf'), resume);
+}
+
 // Clean up temporary SSR build and vite manifest from dist
 fs.rmSync(ssrDir, { recursive: true, force: true });
 fs.rmSync(path.join(distDir, '.vite'), { recursive: true, force: true });

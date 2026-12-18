@@ -1,219 +1,107 @@
-\documentclass[11pt]{article}
-
-% ========= STYLE KNOBS =========
-\newcommand{\ResumeMargin}{0.25in}     
-
-\newcommand{\NameSize}{18}
-\newcommand{\NameLead}{20}
-\newcommand{\NameWeight}{\bfseries}
-
-\newcommand{\ContactSize}{10}
-\newcommand{\ContactLead}{12}
-\newcommand{\ContactSep}{\; \textbar\ \;}
-
-\newcommand{\SectionSize}{12}
-\newcommand{\SectionLead}{14}
-\newcommand{\SectionWeight}{\bfseries}
-\newcommand{\SectionBefore}{5pt}
-\newcommand{\SectionAfter}{3pt}
-\newcommand{\SectionRuleThickness}{0.5pt}
-\newcommand{\SectionTransform}{\MakeUppercase}
-
-\newcommand{\EmployerSize}{11}
-\newcommand{\EmployerLead}{13}
-\newcommand{\EmployerWeight}{\bfseries}
-\newcommand{\EmployerPreSkip}{1pt}
-\newcommand{\EmployerPostSkip}{-2pt}
-
-\newcommand{\RoleTitleSize}{11}
-\newcommand{\RoleTitleLead}{13}
-\newcommand{\RoleTitleWeight}{\bfseries}
-\newcommand{\RoleDateSize}{10}
-\newcommand{\RoleDateLead}{12}
-\newcommand{\RolePreSkip}{2pt}
-\newcommand{\RolePostSkip}{-8pt}
-
-\newcommand{\BulletSize}{10}
-\newcommand{\BulletLead}{12}
-\newcommand{\BulletTopSep}{0pt}
-\newcommand{\BulletItemSep}{1pt}
-\newcommand{\BulletLeftIndent}{1.5em}
-
-\newcommand{\BlurbSize}{10}
-\newcommand{\BlurbLead}{12}
-\newcommand{\BlurbPre}{0pt}
-\newcommand{\BlurbPost}{-8pt}
-
-\newcommand{\SkillsSize}{10}
-\newcommand{\SkillsLead}{12}
-\newcommand{\SkillsLabelWeight}{\bfseries}
-
-\newcommand{\SepLength}{0.1\textwidth}
-\newcommand{\SepThickness}{0.5pt}
-\newcommand{\SepRaise}{1ex}
-
-% ========= PACKAGES =========
-\usepackage[margin=\ResumeMargin]{geometry}
+\RequirePackage{fix-cm}
+\documentclass[10pt,letterpaper]{article}
+\usepackage[hmargin=0.375in,vmargin=0.45in]{geometry}
 \usepackage{enumitem}
-\usepackage{hyperref}
 \usepackage{titlesec}
-\usepackage{parskip}
-\usepackage{amsmath}
+\usepackage[hidelinks,pdfauthor={Joseph Rubas},pdftitle={Joseph Rubas - Systems Engineer}]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pdfglyphtounicode{similar}{007E}
 
-% ========= BASE SETTINGS =========
-\hypersetup{hidelinks}
-\urlstyle{same}
-\setlength{\parskip}{1pt}
-\setlength{\parindent}{0pt}
-\setcounter{secnumdepth}{0}
-
-\newcommand{\SectionRule}{\titlerule[\SectionRuleThickness]}
-\titleformat{\section}
-  {\fontsize{\SectionSize}{\SectionLead}\selectfont \SectionWeight}
-  {}{0pt}{\SectionTransform}
-  [\SectionRule]
-\titlespacing*{\section}{0pt}{\SectionBefore}{\SectionAfter}
-
-\newenvironment{twocol}[2]{%
-  \noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r}
-  #1 & #2\\
-  \end{tabular*}\ignorespaces
-}{\par}
-
-\newcommand{\NameLine}[1]{%
-  {\fontsize{\NameSize}{\NameLead}\selectfont \NameWeight #1}%
-}
-\newcommand{\ContactsLine}[1]{%
-  {\fontsize{\ContactSize}{\ContactLead}\selectfont #1}%
-}
-
-\newcommand{\EmployerHeader}[2]{%
-  \vspace*{\EmployerPreSkip}%
-  \noindent
-  {\fontsize{\EmployerSize}{\EmployerLead}\selectfont \EmployerWeight #1}%
-  \hfill
-  {\fontsize{\EmployerSize}{\EmployerLead}\selectfont #2}%
-  \\[\EmployerPostSkip]%
-}
-\newcommand{\RoleHeader}[2]{%
-  \vspace*{\RolePreSkip}%
-  \noindent
-  {\fontsize{\RoleTitleSize}{\RoleTitleLead}\selectfont \RoleTitleWeight #1}%
-  \hfill
-  {\fontsize{\RoleDateSize}{\RoleDateLead}\selectfont #2}%
-  \\[\RolePostSkip]%
-}
-
-\setlist[itemize]{leftmargin=\BulletLeftIndent, topsep=\BulletTopSep, itemsep=\BulletItemSep, parsep=0pt}
-\newenvironment{ResumeItemize}{%
-  \begin{itemize}\fontsize{\BulletSize}{\BulletLead}\selectfont
-}{%
-  \end{itemize}
-}
-
-\newcommand{\ProjectBlurb}[1]{%
-  \vspace*{\BlurbPre}%
-  {\fontsize{\BlurbSize}{\BlurbLead}\selectfont #1}%
-  \\[\BlurbPost]%
-}
-
-\newcommand*\sepline{%
-  \par\vspace{4pt}%
-  \noindent\rule[\SepRaise]{\SepLength}{\SepThickness}%
-  \par\vspace{-6pt}%
-}
-
-\newcommand{\SkillsLine}[2]{%
-  {\fontsize{\SkillsSize}{\SkillsLead}\selectfont \SkillsLabelWeight #1: }%
-  {\fontsize{\SkillsSize}{\SkillsLead}\selectfont #2}\\
-}
-
-\begin{document}
-
-% ===== Header =====
 \pagestyle{empty}
-\raggedbottom
-\begin{center}
-  \NameLine{Joseph Rubas}\\[2pt]
-  \ContactsLine{%
-    Richmond, VA \ContactSep
-    \href{mailto:joeymrubas@gmail.com}{joeymrubas@gmail.com} \ContactSep
-    \href{https://www.linkedin.com/in/joeymrubas/}{linkedin.com/in/joeymrubas} \ContactSep
-    \href{https://github.com/joeyrubas}{github.com/joeyrubas}%
-  }
-\end{center}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\large\bfseries}{}{0pt}{\MakeUppercase}[\titlerule]
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\setlist[itemize]{leftmargin=1.4em, labelsep=.55em, topsep=2pt, itemsep=2pt, parsep=0pt, partopsep=0pt}
+\newcommand{\approxnum}[1]{\mbox{\ensuremath{\sim}#1}}
+\newcommand{\contactsep}{\enspace\textbar\enspace}
+\newcommand{\employer}[2]{%
+  \par{\fontsize{13.5}{14}\selectfont\bfseries #1}\hfill #2\par
+}
+\newcommand{\role}[3]{%
+  \par{\bfseries #1}\if\relax\detokenize{#2}\relax\else\enspace\textemdash\enspace #2\fi\hfill #3\par
+}
+\newcommand{\entry}[3]{%
+  \par{\fontsize{13}{14}\selectfont\bfseries #1}\enspace\textemdash\enspace #2\hfill #3\par
+}
+\newcommand{\skill}[2]{\makebox[12em][l]{\textbf{#1}}#2\par}
+\begin{document}
+\raggedright
+\fontsize{11}{13.3}\selectfont
+{\centering
+  {\fontsize{21}{23}\selectfont\bfseries Joseph Rubas\par}
+  \vspace{3pt}
+  \href{mailto:joeymrubas@gmail.com}{joeymrubas@gmail.com}\contactsep
+  \href{https://www.linkedin.com/in/joeymrubas/}{linkedin.com/in/joeymrubas}\contactsep
+  \href{https://github.com/JoeyRubas}{github.com/JoeyRubas}\par
+}
 
-% ===== Education =====
-\section{Education}
-\begin{twocol}{\textbf{University of Virginia} \textit{(Echols Scholar)} \quad Charlottesville, VA}{Aug 2022 -- May 2025}\end{twocol}
-B.A. Computer Science; B.A. Mathematics
-
-\textbf{Coursework:}
-Data Structures \& Algorithms, Systems Programming, Compilers, Cloud Computing, Probability, Real Analysis, Algebraic Coding Theory, Topology
-
-\textbf{Honors:}
-\begin{ResumeItemize}
-  \item Ranked \#3 nationally in collegiate parliamentary debate (APDA; ~1,500+ competitors annually).
-  \item Distinguished Service Award for engineering the MIT-TAB and APDA Standings platforms.
-\end{ResumeItemize}
-
-% ===== Experience =====
 \section{Experience}
+\employer{Cloudflare}{Washington, DC}
+\role{Systems Engineer}{Deploy at Scale}{May 2026 -- Present}
+Primary maintainer of a critical configuration delivery service built after a global incident.
+\begin{itemize}
+  \item Redesigned config sync, cutting daily upstream calls from 7 million to \approxnum{300k} and response volume by 99.9\%.
+  \item Cut the deployment orchestrator's total processing time by 60\% with narrower release queries.
+  \item Eliminated \approxnum{2.4 million} daily PostgreSQL queries with batched reads, helping cut active query time by 93\%.
+  \item Cut metrics collection from over 2 seconds to \approxnum{80~ms} by indexing a 17-million-row PostgreSQL table.
+  \item Automated rollout recovery in Go and Kubernetes, replacing manual fixes needed on \approxnum{10\%} of days.
+\end{itemize}
 
-\EmployerHeader{CarMax \quad Richmond, VA}{Jun 2023 -- Present}
-\RoleHeader{Software Engineer I — Assessment Platform}{Jul 2025 -- Present}
-\begin{ResumeItemize}
-  \item Designed idempotent request tracking across distributed services to prevent duplicate processing and downstream reconciliation failures.
-  \item Built real-time observability dashboards and alerts to surface pipeline health issues and shorten incident triage.
-  \item Led a JFrog $\rightarrow$ NuGet migration with zero downtime, coordinating changes across dependent teams and services.
-\end{ResumeItemize}
+\vspace{5pt}
+\employer{CarMax}{Richmond, VA}
+\role{Software Engineer I}{Assessment Platform}{Jul 2025 -- May 2026}
+\begin{itemize}
+  \item Helped drive \approxnum{\$2 million} in revenue by building a dashboard for pricebook analysis.
+  \item Cut incident response time by 15\% with real-time alerts on an API serving millions of daily requests.
+  \item Reduced QA churn by 40\% with a Playwright pipeline that automated end-to-end testing.
+\end{itemize}
+\vspace{4pt}
+\role{Software Engineering Intern}{Payroll Platform and Loan Services}{Summers 2023 and 2024}
+\begin{itemize}
+  \item Reduced manual payroll checks by automating validation and routing in Azure Data Factory and .NET.
+  \item Unblocked integration testing for downstream teams with a .NET simulator for legacy loan routing.
+\end{itemize}
 
-\RoleHeader{Software Engineering Intern II — Payroll Platform}{Jun 2024 -- Aug 2024}
-\begin{ResumeItemize}
-  \item Automated payroll validation and routing workflows using Azure Data Factory and .NET, reducing manual QA and inconsistency.
-  \item Codified infrastructure using Bicep and delivered reproducible CI/CD pipelines through Azure DevOps.
-  \item Formalized service contracts via OpenAPI and schema validation to prevent breaking changes across consumers.
-\end{ResumeItemize}
+\vspace{5pt}
+\employer{SchooLinks}{Austin, TX (Remote)}
+\role{Software Engineering Intern}{}{Jun 2020 -- Aug 2020}
+\begin{itemize}
+  \item Improved college search accuracy by matching variant spellings of university names in Python.
+  \item Reduced manual work by automating Common App data imports into production with Django.
+\end{itemize}
 
-\RoleHeader{Software Engineering Intern I — Loan Services}{Jun 2023 -- Aug 2023}
-\begin{ResumeItemize}
-  \item Shipped a .NET microservice to emulate legacy loan routing behavior, unblocking integration testing for downstream systems.
-  \item Implemented configuration-driven request/response mappings to support multiple environments without code changes.
-\end{ResumeItemize}
-\sepline
-\EmployerHeader{SchooLinks \quad Austin, TX (Remote)}{Jun 2020 -- Aug 2020}
-\RoleHeader{Software Engineering Intern}{}
-\begin{ResumeItemize}
-  \item Built data normalization and matching logic in Python to resolve inconsistent university naming and improve search accuracy.
-  \item Implemented a Django-based ETL pipeline syncing Common App data into production systems, reducing manual operational overhead.
-\end{ResumeItemize}
-
-
-% ==== Open Source =====
 \section{Open Source}
+\entry{\href{https://github.com/MIT-Tab/mit-tab}{MIT-TAB}}{Lead Maintainer, Debate Tournament Software}{Nov 2024 -- Present}
+\begin{itemize}
+  \item Cut peak page latency by 95\% for thousands of debaters with CDN and application caching.
+  \item Rewrote team rankings in Rust, cutting p95 latency from 586~ms to 2.5~ms in warm-cache benchmarks.
+  \item Halved server memory use by tuning Tokio's thread pool and reducing cache allocations.
+\end{itemize}
+\vspace{5pt}
+\entry{\href{https://github.com/MIT-Tab/black-rod}{APDA Standings}}{Lead Maintainer, National Debate Rankings}{Nov 2024 -- Present}
+\begin{itemize}
+  \item Ported standings from Django to Rust, raising benchmark throughput 20\texttimes{} with 83\% less peak memory.
+  \item Cut total cold-cache response time by 79\% across 46 endpoints with batched SQL and faster rendering.
+  \item Sped up speaker statistics 35\texttimes{} by replacing 115 per-season queries with bulk reads.
+  \item Reduced partnership statistics load time from 412~ms to 36~ms by parallelizing graph traversal.
+\end{itemize}
 
-\begin{twocol}{\textbf{National Debate Tabulation Platform (MIT-TAB)} \;\textit{Lead Maintainer}}{Nov 2024 -- Present}\end{twocol}
-\ProjectBlurb{Production tabulation system used by thouthands annually; responsible for live pairing, bracket generation, and results publication.}
-\begin{ResumeItemize}
-  \item Designed layered caching (CDN + application) leading to 95\% reduced page-load latency during peak tournament traffic, 
-  \item Built and maintained operational tooling for tournament staff (re-pairing, room assignment, judge controls), materially reducing manual intervention during rounds.
-  \item Led modernization efforts including Python 3.10 upgrades and frontend asset optimization to improve maintainability and deployment safety.
-\end{ResumeItemize}
+\section{Education and Debate}
+\entry{University of Virginia}{Echols Scholar}{Aug 2022 -- May 2025}
+B.A. in Computer Science and B.A. in Mathematics
+\begin{itemize}
+  \item First two-time recipient of the American Parliamentary Debate Association's Distinguished Service Award.
+  \item Ranked third nationally in collegiate parliamentary debate among more than 1,500 competitors.
+  \item Selected to write topics for the Harvard tournament and the North American Debating Championship.
+\end{itemize}
 
-\begin{twocol}{\textbf{National Debate Rankings Platform (APDA Standings)} \;\textit{Lead Maintainer}}{Nov 2024 -- Present}\end{twocol}
-\ProjectBlurb{Official national rankings system aggregating results across all sanctioned tournaments.}
-\begin{ResumeItemize}
-  \item Architected a unified ingestion pipeline consuming tournament results and normalizing competitor identities across disparate sources.
-  \item Designed administrative workflows to resolve historical data corruption and enforce referential integrity across seasons.
-  \item Introduced CI/CD and automated quality gates to reduce release risk and operational regressions.
-\end{ResumeItemize}
-
-% ===== Skills =====
-\section{Skills}
-
-\SkillsLine{Languages}{Python, SQL, C\#, Java, TypeScript}
-\SkillsLine{Frameworks}{Django, .NET, React, Express}
-\SkillsLine{Infrastructure}{AWS, Azure, Docker, CI/CD (GitHub Actions, Azure DevOps), Bicep}
-\SkillsLine{Data \& Tooling}{PostgreSQL, Redis, MongoDB, OpenAPI/Swagger, Pytest, Sentry}
-\enlargethispage{\footskip}
+\section{Technical Skills}
+\skill{Languages}{Go, Rust, C\# (.NET), Python (Django), SQL, TypeScript, Java}
+\skill{Data and storage}{PostgreSQL, MySQL, Redis, Memcached, Elasticsearch, Cloudflare R2, GCS}
+\skill{Infrastructure}{Temporal, Kubernetes, Terraform, Docker, AWS, Azure, Azure Data Factory}
+\skill{Observability}{Prometheus, Grafana, Kibana, Sentry, distributed tracing, synthetic monitoring, SLOs}
+\skill{Coding agents}{Claude Code, Codex, OpenCode}
 \end{document}

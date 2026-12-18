@@ -1,136 +1,54 @@
-import React, { useMemo } from 'react';
-import { useNavigate } from '@tanstack/react-router';
-import apiService from '../../api/service';
-import { Skill } from '../../types/skill';
-import ScrollIndicator from '../../components/Scroll/ScrollIndicator';
-import SkillCard from '../../components/SkillCard/SkillCard';
-import styles from '../../components/SkillCard/SkillCard.module.css';
-import './styles.css';
+import { Link } from '@tanstack/react-router';
+import { mockSkills } from '../../api/mockData';
 
-function levelToString(level: number): string {
-  const levels = ['Basic', 'Novice', 'Intermediate', 'Advanced', 'Expert'];
-  return levels[level] || 'Unknown';
-}
+const skills = [
+  [
+    'System design',
+    'Configuration delivery, distributed services, safe retries and automated recovery',
+  ],
+  [
+    'Performance',
+    'Database indexing, query batching, CDN and application caching, parallel graph traversal',
+  ],
+  ['Languages', 'Go, Rust, Python, SQL, C#, TypeScript and Java'],
+  [
+    'Data and storage',
+    'PostgreSQL, MySQL, Redis, Memcached, Elasticsearch, Cloudflare R2 and Google Cloud Storage',
+  ],
+  [
+    'Infrastructure',
+    'Temporal, Kubernetes, Terraform, Docker, AWS, Azure and Azure Data Factory',
+  ],
+  [
+    'Observability',
+    'Prometheus, Grafana, Kibana, Sentry, distributed tracing and synthetic monitoring',
+  ],
+];
 
-function deriveBand(s: Skill): 'Core' | 'Use' | 'Learning' {
-  if (s.skillLevel >= 4 || s.hoursExperience >= 800) return 'Core';
-  if (s.skillLevel >= 2 || s.hoursExperience >= 300) return 'Use';
-  return 'Learning';
-}
-
-const Skills: React.FC = () => {
-  const navigate = useNavigate();
-  const skills = apiService.getSkillsSync();
-
-  const handleSkillClick = (skillId: string) => {
-    navigate({ to: '/skill/$skillId', params: { skillId } });
-  };
-
-  const grouped = useMemo(() => {
-    const by: Record<'Core' | 'Use' | 'Learning', Skill[]> = {
-      Core: [],
-      Use: [],
-      Learning: [],
-    };
-    skills.forEach(s => by[deriveBand(s)].push(s));
-    (Object.keys(by) as Array<keyof typeof by>).forEach(k =>
-      by[k].sort(
-        (a, b) =>
-          b.skillLevel - a.skillLevel || b.hoursExperience - a.hoursExperience
-      )
-    );
-    return by;
-  }, [skills]);
-
-  const yaml = useMemo(() => {
-    const mk = (arr: Skill[]) =>
-      arr.map(s => s.name.toLowerCase().replace(/\s+/g, '_')).join(', ');
-    return [
-      'skills.yaml:',
-      '  groups:',
-      `    Core: [${mk(grouped.Core)}]`,
-      `    use: [${mk(grouped.Use)}]`,
-      `    learning: [${mk(grouped.Learning)}]`,
-    ].join('\n');
-  }, [grouped]);
-
+export default function Skills() {
   return (
-    <div className="skills-page">
-      <section id="skills-hero" className="skills-hero">
-        <div className="editor-panel">
-          <div className="editor-chrome">
-            <span className="dot red" />
-            <span className="dot yellow" />
-            <span className="dot green" />
-            <span className="filename">skills.yaml</span>
+    <section className="sub">
+      <h1>Skills</h1>
+      <dl>
+        {skills.map(([name, description]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{description}</dd>
           </div>
-          <pre className="code-block">
-            <code>{yaml}</code>
-          </pre>
-        </div>
-
-        <div className="headline-side">
-          <h1 className="headline">SKILLS ON THE CUTTING EDGE</h1>
-          <p className="subhead">What I use to ship at scale</p>
-        </div>
-
-        <div className="hero-scroll-container">
-          <ScrollIndicator targetId="skills-core" bottom="20px" />
-        </div>
-      </section>
-
-      <section id="skills-core" className="group-section">
-        <h2 className="group-title">Core</h2>
-        <div className="skills-grid">
-          {grouped.Core.map(skill => (
-            <SkillCard
-              key={skill.id}
-              skill={skill}
-              isAuthenticated={false}
-              levelToString={levelToString}
-              handleSkillClick={handleSkillClick}
-              handleEdit={() => {}}
-              handleDelete={() => {}}
-            />
+        ))}
+      </dl>
+      <details className="archive">
+        <summary>More technologies</summary>
+        <ul>
+          {mockSkills.map(skill => (
+            <li key={skill.id}>
+              <Link to="/skill/$skillId" params={{ skillId: skill.id }}>
+                {skill.name}
+              </Link>
+            </li>
           ))}
-        </div>
-      </section>
-
-      <section id="skills-use" className="group-section">
-        <h2 className="group-title">Use</h2>
-        <div className="skills-grid">
-          {grouped.Use.map(skill => (
-            <SkillCard
-              key={skill.id}
-              skill={skill}
-              isAuthenticated={false}
-              levelToString={levelToString}
-              handleSkillClick={handleSkillClick}
-              handleEdit={() => {}}
-              handleDelete={() => {}}
-            />
-          ))}
-        </div>
-      </section>
-
-      <section id="skills-learning" className="group-section last">
-        <h2 className="group-title">Learning</h2>
-        <div className="skills-grid">
-          {grouped.Learning.map(skill => (
-            <SkillCard
-              key={skill.id}
-              skill={skill}
-              isAuthenticated={false}
-              levelToString={levelToString}
-              handleSkillClick={handleSkillClick}
-              handleEdit={() => {}}
-              handleDelete={() => {}}
-            />
-          ))}
-        </div>
-      </section>
-    </div>
+        </ul>
+      </details>
+    </section>
   );
-};
-
-export default Skills;
+}
