@@ -1,160 +1,189 @@
 import './styles.css';
-import React from 'react';
-import { motion } from 'framer-motion';
-import MockCode from '../../components/MockIDE/MockCode';
-import MockDashboard from '../../components/MockDashboard/mockDashboard';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import ImageComparison from '../../components/ImageCompare/ImageComparison';
 
-import 'swiper/css';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Mousewheel } from 'swiper/modules';
+const MockCode = React.lazy(() => import('../../components/MockIDE/MockCode'));
+const MockDashboard = React.lazy(
+  () => import('../../components/MockDashboard/mockDashboard')
+);
 
 const HEADER_PX = 72;
-
-const textVariants = {
-  hidden: { opacity: 0, y: 40, filter: 'blur(8px)' },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: { duration: 1.0, ease: 'easeOut' as const },
-  },
-};
+const SLIDE_COUNT = 3;
 
 const AnimatedText: React.FC<{
   lines: string[];
-  visible: boolean;
-  onComplete?: () => void;
-}> = ({ lines, visible, onComplete }) => {
-  const [hasAnimated, setHasAnimated] = React.useState(false);
-  const [shouldStayVisible, setShouldStayVisible] = React.useState(false);
-
-  React.useEffect(() => {
-    if (visible && !hasAnimated) {
-      setHasAnimated(true);
-      setShouldStayVisible(true);
-    } else if (!visible) {
-      setHasAnimated(false);
-      setShouldStayVisible(false);
-    }
-  }, [visible, hasAnimated]);
-
+  active: boolean;
+  immediate?: boolean;
+}> = ({ lines, active, immediate }) => {
   return (
-    <motion.div
-      className="big-text animated-text"
-      variants={textVariants}
-      initial="hidden"
-      animate={shouldStayVisible ? 'visible' : 'hidden'}
-      onAnimationComplete={() => {
-        if (shouldStayVisible && onComplete) onComplete();
-      }}
+    <div
+      className={`big-text animated-text ${
+        immediate ? 'is-immediate' : active ? 'is-visible' : 'is-hidden'
+      }`}
     >
       {lines.map((line, i) => (
-        <div key={i} className="text-line">{line}</div>
+        <div key={i} className="text-line">
+          {line}
+        </div>
       ))}
-    </motion.div>
+    </div>
   );
 };
 
 const Landing: React.FC = () => {
-  const [active, setActive] = React.useState(0);
-  const [replay, setReplay] = React.useState<number[]>([0, 0, 0]);
-  const [seen, setSeen] = React.useState<Record<number, boolean>>({ 0: true });
-  const [firstTextFinished, setFirstTextFinished] = React.useState(false);
-  const [secondTextFinished, setSecondTextFinished] = React.useState(false);
-  const [thirdTextFinished, setThirdTextFinished] = React.useState(false);
+  const [active, setActive] = useState(0);
+  const [seen, setSeen] = useState<Record<number, boolean>>({ 0: true });
+  const [startCompareAnim, setStartCompareAnim] = useState(false);
 
-  React.useEffect(() => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const lockUntilRef = useRef<number>(0);
+  const touchStartYRef = useRef<number | null>(null);
+  const activeRef = useRef<number>(0);
+  activeRef.current = active;
+
+  useEffect(() => {
     document.body.classList.add('landing-page-active');
-    return () => document.body.classList.remove('landing-page-active');
+    const t = window.setTimeout(() => setStartCompareAnim(true), 350);
+    return () => {
+      document.body.classList.remove('landing-page-active');
+      window.clearTimeout(t);
+    };
   }, []);
 
+  const goTo = useCallback((nextIndex: number) => {
+    const clamped = Math.max(0, Math.min(SLIDE_COUNT - 1, nextIndex));
+    if (clamped === activeRef.current) return;
+    lockUntilRef.current = performance.now() + 500;
+    setActive(clamped);
+    setSeen(s => (s[clamped] ? s : { ...s, [clamped]: true }));
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 20) return;
+      const now = performance.now();
+      if (now < lockUntilRef.current) {
+        e.preventDefault();
+        return;
+      }
+      if (e.deltaY > 0 && activeRef.current < SLIDE_COUNT - 1) {
+        e.preventDefault();
+        goTo(activeRef.current + 1);
+      } else if (e.deltaY < 0 && activeRef.current > 0) {
+        e.preventDefault();
+        goTo(activeRef.current - 1);
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        if (activeRef.current < SLIDE_COUNT - 1) {
+          e.preventDefault();
+          goTo(activeRef.current + 1);
+        }
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        if (activeRef.current > 0) {
+          e.preventDefault();
+          goTo(activeRef.current - 1);
+        }
+      }
+    };
+
+    el.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [goTo]);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    if ((e.target as HTMLElement).closest('.image-comparison-divider')) return;
+    touchStartYRef.current = e.touches[0]?.clientY ?? null;
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartYRef.current === null) return;
+    const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
+    const delta = touchStartYRef.current - endY;
+    touchStartYRef.current = null;
+    if (Math.abs(delta) < 40) return;
+    if (delta > 0) goTo(activeRef.current + 1);
+    else goTo(activeRef.current - 1);
+  };
+
   return (
-    <div className="landing-swiper fixed-under-header" data-header-height={HEADER_PX}>
-      <Swiper
-        modules={[Mousewheel]}
-        direction="vertical"
-        slidesPerView={1}
-        spaceBetween={0}
-        speed={450}
-        mousewheel={{
-          forceToAxis: true,
-          releaseOnEdges: true,
-          sensitivity: 1.2,
-          thresholdDelta: 20,
-          thresholdTime: 50,
-          eventsTarget: '.landing-swiper',
-        }}
-        allowTouchMove
-        simulateTouch
-        touchRatio={1}
-        resistanceRatio={0.6}
-        autoHeight={false}
-        onSlideChange={(sw) => {
-          setActive(sw.activeIndex);
-          setSeen((s) => ({ ...s, [sw.activeIndex]: true }));
-          setReplay((r) => {
-            const n = [...r];
-            n[sw.activeIndex] = (n[sw.activeIndex] ?? 0) + 1;
-            return n;
-          });
-        }}
-        className="landing-swiper-instance"
+    <div
+      ref={containerRef}
+      className="landing-swiper fixed-under-header"
+      data-header-height={HEADER_PX}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
+      <div
+        className="landing-slides-track"
+        style={{ transform: `translate3d(0, -${active * 100}%, 0)` }}
       >
-        <SwiperSlide>
+        <section className="landing-slide">
           <div className="slide-content">
             <div className="landing-minipage">
               <div className="landing-header big-text">
                 <AnimatedText
-                  key={`text-0-${replay[0]}`}
                   lines={['Bringing', 'Legacy', 'Applications', 'Back to Life']}
-                  visible={active === 0}
-                  onComplete={() => setFirstTextFinished(true)}
+                  active={active === 0}
+                  immediate
                 />
               </div>
               <div className="minipage-visual">
-                <ImageComparison startPct={98} animateOnFinish={firstTextFinished} />
+                <ImageComparison startPct={98} animateOnFinish={startCompareAnim} />
               </div>
             </div>
           </div>
-        </SwiperSlide>
+        </section>
 
-        <SwiperSlide>
+        <section className="landing-slide">
           <div className="slide-content">
             <div className="landing-minipage flip-on-wide">
               <div className="landing-header big-text">
                 <AnimatedText
-                  key={`text-1-${replay[1]}`}
                   lines={['Scaling', 'Services', 'to Enterprise', 'Demands']}
-                  visible={active === 1}
-                  onComplete={() => setSecondTextFinished(true)}
+                  active={active === 1}
                 />
               </div>
               <div className="minipage-visual">
-                {seen[1] && <MockCode ideVisible />}
+                {seen[1] && (
+                  <Suspense fallback={null}>
+                    <MockCode ideVisible={active === 1} />
+                  </Suspense>
+                )}
               </div>
             </div>
           </div>
-        </SwiperSlide>
+        </section>
 
-        <SwiperSlide>
+        <section className="landing-slide">
           <div className="slide-content">
             <div className="landing-minipage">
               <div className="landing-header big-text">
                 <AnimatedText
-                  key={`text-2-${replay[2]}`}
                   lines={['Leading', 'Optimization', 'That Delivers', 'Real Results']}
-                  visible={active === 2}
-                  onComplete={() => setThirdTextFinished(true)}
+                  active={active === 2}
                 />
               </div>
               <div className="minipage-visual">
-                {seen[2] && <MockDashboard dashboardVisible />}
+                {seen[2] && (
+                  <Suspense fallback={null}>
+                    <MockDashboard dashboardVisible={active === 2} />
+                  </Suspense>
+                )}
               </div>
             </div>
           </div>
-        </SwiperSlide>
-      </Swiper>
+        </section>
+      </div>
     </div>
   );
 };

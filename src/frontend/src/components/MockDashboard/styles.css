@@ -433,3 +433,61 @@
   font-size: 20px;
   font-family: 'Fira Code', monospace;
 }
+
+/* CSS-driven dashboard animations (replaces framer-motion) */
+.mock-dashboard .dash-fade {
+  opacity: 0;
+}
+.mock-dashboard.is-visible .dash-fade {
+  animation: dashFadeIn 0.6s ease-out forwards;
+}
+.mock-dashboard .dash-line-primary {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.mock-dashboard.is-visible .dash-line-primary {
+  animation: dashDraw 1.5s ease-in-out 0.3s forwards;
+}
+.mock-dashboard .dash-line-secondary {
+  opacity: 0;
+}
+.mock-dashboard.is-visible .dash-line-secondary {
+  animation: dashFadeIn 1.2s ease-out 0.6s forwards;
+}
+.mock-dashboard .dash-area {
+  opacity: 0;
+}
+.mock-dashboard.is-visible .dash-area {
+  animation: dashFadeIn 1s ease-out 0.8s forwards;
+}
+.mock-dashboard .dash-point {
+  opacity: 0;
+}
+.mock-dashboard.is-visible .dash-point {
+  animation: dashFadeIn 0.25s ease-out forwards;
+}
+.mock-dashboard .dash-gauge-arc {
+  stroke-dashoffset: 125.6;
+}
+.mock-dashboard.is-visible .dash-gauge-arc {
+  animation: dashGauge 1.4s ease-in-out 0.5s forwards;
+}
+.mock-dashboard .dash-achievement {
+  opacity: 0;
+  transform: translateX(16px);
+}
+.mock-dashboard.is-visible .dash-achievement {
+  animation: dashSlideIn 0.45s ease-out forwards;
+}
+@keyframes dashFadeIn {
+  to { opacity: 1; }
+}
+@keyframes dashDraw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes dashGauge {
+  to { stroke-dashoffset: 25.1; }
+}
+@keyframes dashSlideIn {
+  to { opacity: 1; transform: translateX(0); }
+}

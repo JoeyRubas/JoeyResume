@@ -208,3 +208,9 @@
     min-width: 48px;
   }
 }
+
+/* Instant styled active pill before JS hydrates */
+.nav-wrapper .nav-active-indicator:not(.show) ~ .link.active {
+  background: linear-gradient(180deg, var(--accent), #2a3e59);
+  box-shadow: 0 6px 18px #17263a40;
+}

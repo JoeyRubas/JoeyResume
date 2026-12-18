@@ -180,3 +180,16 @@
   color: #ffffff;
   animation: blink 1s infinite;
 }
+
+.ide-typing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: #d4d4d4;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: ideBlink 1s step-end infinite;
+}
+@keyframes ideBlink {
+  50% { opacity: 0; }
+}

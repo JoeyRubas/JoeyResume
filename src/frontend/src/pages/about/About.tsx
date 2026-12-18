@@ -1,55 +1,26 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
+import { Link } from '@tanstack/react-router';
 import './styles.css';
-import GitHubCalendar from 'react-github-calendar';
+import GitHubContributionsCalendar from '../../components/GitHubContributionsCalendar';
 
 const About: React.FC = () => {
-  const [calendarLoading, setCalendarLoading] = useState(true);
-  const calendarRef = useRef<HTMLDivElement>(null);
-  
-  useEffect(() => {
-    if (calendarRef.current) {
-      const observer = new MutationObserver((mutations) => {
-        const hasSvg = mutations.some(mutation => 
-          Array.from(mutation.addedNodes).some(node => 
-            node.nodeName === 'SVG' || 
-            (node instanceof Element && node.querySelector('svg'))
-          )
-        );
-        
-        if (hasSvg) {
-          setCalendarLoading(false);
-          observer.disconnect();
-        }
-      });
-      
-      observer.observe(calendarRef.current, { 
-        childList: true, 
-        subtree: true 
-      });
-      
-      const timer = setTimeout(() => {
-        setCalendarLoading(false);
-      }, 3000);
-      
-      return () => {
-        observer.disconnect();
-        clearTimeout(timer);
-      };
-    }
-  }, []);
-
   return (
     <main className="about-page">
       <section className="about-hero">
         <div className="hero-left">
           <div className="brand-row">
-            <img
-              src="/carmax2.jpg"
-              alt="CarMax logo"
-              className="brand-logo"
-              width={80}
-              height={80}
-            />
+            <picture>
+              <source srcSet="/carmax2.avif" type="image/avif" />
+              <source srcSet="/carmax2.webp" type="image/webp" />
+              <img
+                src="/carmax2.jpg"
+                alt="CarMax logo"
+                className="brand-logo"
+                width={80}
+                height={80}
+                decoding="async"
+              />
+            </picture>
             <h1 className="hero-name">Joey Rubas</h1>
           </div>
 
@@ -63,14 +34,9 @@ const About: React.FC = () => {
           </p>
 
           <div className="cta-row">
-            <a
-              className="btn primary"
-              href="/resume"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <Link className="btn primary" to="/resume">
               View Resume
-            </a>
+            </Link>
             <a className="btn ghost" href="https://www.linkedin.com/in/joeymrubas/">
               Contact
             </a>
@@ -89,6 +55,7 @@ const About: React.FC = () => {
                 className="social-icon"
                 width={36}
                 height={36}
+                decoding="async"
               />
             </a>
             <a
@@ -97,49 +64,41 @@ const About: React.FC = () => {
               rel="noopener noreferrer"
               aria-label="LinkedIn"
             >
-              <img
-                src="/linkedin.png"
-                alt=""
-                className="social-icon"
-                width={36}
-                height={36}
-              />
+              <picture>
+                <source srcSet="/linkedin.avif" type="image/avif" />
+                <source srcSet="/linkedin.webp" type="image/webp" />
+                <img
+                  src="/linkedin.png"
+                  alt=""
+                  className="social-icon"
+                  width={36}
+                  height={36}
+                  decoding="async"
+                />
+              </picture>
             </a>
           </div>
         </div>
         <div className="hero-right">
           <div className="photo-wrap">
-            <img
-              src="/college-graduate.png"
-              alt="Joey portrait"
-              className="hero-photo"
-              width={350}
-              height={350}
-            />
+            <picture>
+              <source srcSet="/college-graduate.avif" type="image/avif" />
+              <source srcSet="/college-graduate.webp" type="image/webp" />
+              <img
+                src="/college-graduate.png"
+                alt="Joey portrait"
+                className="hero-photo"
+                width={350}
+                height={350}
+                fetchPriority="high"
+                decoding="async"
+              />
+            </picture>
           </div>
         </div>
       </section>
       <section className="gh-calender">
-        {calendarLoading && (
-          <div className="calendar-loading" style={{
-            height: '120px',
-            width: '100%',
-            borderRadius: '8px',
-            flexDirection: 'column',
-            gap: '12px'
-          }}>
-            <div className="spinner"></div>
-            <span style={{ color: '#667085', fontSize: '14px', fontWeight: 500 }}>
-              Loading contributions...
-            </span>
-          </div>
-        )}
-        <div style={{ display: calendarLoading ? 'none' : 'block' }} ref={calendarRef}>
-          <GitHubCalendar 
-            username="JoeyRubas"
-            colorScheme="light"
-          />
-        </div>
+        <GitHubContributionsCalendar />
       </section>
       <section className="quick-facts">
         <div className="fact">
@@ -155,7 +114,7 @@ const About: React.FC = () => {
         <div className="fact">
           <span className="fact-kicker">Focus</span>
           <span className="fact-text">
-            Reliability • Performance • Developer Experience
+            Reliability • Performance • Developer UX
           </span>
         </div>
       </section>

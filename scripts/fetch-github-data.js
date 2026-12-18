@@ -329,6 +329,88 @@ async function main() {
   const outPath = path.join(outDir, 'github-stats.json');
   fs.writeFileSync(outPath, JSON.stringify(output, null, 2));
   console.log(`Wrote ${outPath}`);
+  await fetchContributionCalendar();
+}
+
+
+const CONTRIBUTION_QUERY = `
+query($login:String!) {
+  user(login:$login) {
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            date
+            contributionCount
+            contributionLevel
+          }
+        }
+      }
+    }
+  }
+}`;
+
+const LEVEL_MAP = {
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4,
+};
+
+async function fetchContributionCalendar() {
+  const dataDir = path.join(__dirname, "..", "src", "frontend", "src", "data");
+  fs.mkdirSync(dataDir, { recursive: true });
+  const targetPath = path.join(dataDir, "githubContributions.json");
+
+  try {
+    let payload = null;
+    if (TOKEN) {
+      const res = await graphql(CONTRIBUTION_QUERY, { login: USERNAME });
+      const cal = res?.data?.user?.contributionsCollection?.contributionCalendar;
+      if (cal && Array.isArray(cal.weeks)) {
+        payload = {
+          total: cal.totalContributions,
+          weeks: cal.weeks.map((w) =>
+            w.contributionDays.map((d) => ({
+              date: d.date,
+              count: d.contributionCount,
+              level: LEVEL_MAP[d.contributionLevel] ?? 0,
+            }))
+          ),
+        };
+      }
+    }
+    if (!payload) {
+      const fallback = await request(
+        `https://github-contributions-api.jogruber.de/v4/${USERNAME}?y=last`
+      );
+      if (fallback && Array.isArray(fallback.contributions)) {
+        const weeks = [];
+        let cur = [];
+        for (const day of fallback.contributions) {
+          const dow = new Date(day.date + "T00:00:00Z").getUTCDay();
+          if (dow === 0 && cur.length > 0) {
+            weeks.push(cur);
+            cur = [];
+          }
+          cur.push({ date: day.date, count: day.count, level: day.level });
+        }
+        if (cur.length > 0) weeks.push(cur);
+        payload = {
+          total: fallback.total?.lastYear ?? fallback.contributions.reduce((a, b) => a + b.count, 0),
+          weeks,
+        };
+      }
+    }
+    if (payload) {
+      fs.writeFileSync(targetPath, JSON.stringify(payload));
+      console.log(`Wrote ${targetPath} (${payload.total} contributions)`);
+    }
+  } catch (err) {
+    console.warn("Warning: could not refresh contribution calendar:", err.message);
+  }
 }
 
 main().catch((err) => {

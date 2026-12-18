@@ -6,7 +6,7 @@ type NavItem = { to: string; label: string; match?: 'exact' | 'startsWith' };
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Home', match: 'exact' },
-  { to: '/About', label: 'About Me', match: 'startsWith' },
+  { to: '/about', label: 'About Me', match: 'startsWith' },
   { to: '/skills', label: 'Skills', match: 'startsWith' },
   { to: '/projects', label: 'Projects', match: 'startsWith' },
   { to: '/resume', label: 'Resume', match: 'startsWith' },
@@ -28,15 +28,17 @@ const NavigationBar: React.FC = () => {
   });
 
   const activePath = useMemo(() => {
-    const path = location.pathname;
+    const path = location.pathname.toLowerCase();
     for (const item of NAV_ITEMS) {
       if (item.match === 'startsWith') {
         if (path.startsWith(item.to)) return item.to;
       } else {
-        if (path === item.to) return item.to;
+        if (path === item.to || path === '/landing') return item.to;
       }
     }
-    return path; // fallback
+    if (path.startsWith('/skill/')) return '/skills';
+    if (path.startsWith('/project/')) return '/projects';
+    return path;
   }, [location.pathname]);
 
   const updateIndicator = () => {
@@ -57,18 +59,21 @@ const NavigationBar: React.FC = () => {
     updateIndicator();
     const handle = () => updateIndicator();
     window.addEventListener('resize', handle, { passive: true });
-    // Recompute on font load / images / route change
-    const t = setTimeout(handle, 50);
+    let cancelled = false;
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) updateIndicator();
+      });
+    }
     return () => {
+      cancelled = true;
       window.removeEventListener('resize', handle);
-      clearTimeout(t);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePath]);
 
   return (
     <>
-      {/* need to keep, empty spacer for nav bar */}
       <div className="nav-wrapper">
         <div className="nav-rail nav-rail-left" aria-hidden="true" />
         <div className="nav-rail nav-rail-right" aria-hidden="true" />
@@ -85,10 +90,7 @@ const NavigationBar: React.FC = () => {
                 aria-hidden="true"
               />
               {NAV_ITEMS.map(item => {
-                const isActive =
-                  item.match === 'startsWith'
-                    ? location.pathname.startsWith(item.to)
-                    : location.pathname === item.to;
+                const isActive = activePath === item.to;
                 return (
                   <Link
                     key={item.to}
@@ -107,7 +109,6 @@ const NavigationBar: React.FC = () => {
         </nav>
       </div>
 
-      {/* Sticky elements that move with content */}
       <div className="nav-sticky-line" aria-hidden="true" />
       <div
         className="nav-sticky-rail nav-sticky-rail-left"

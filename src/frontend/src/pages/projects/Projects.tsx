@@ -1,10 +1,28 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import Masonry from 'react-masonry-css';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import apiService from '../../api/service';
-import { Project } from '../../types/project.ts';
-import ProjectCard from '../../components/ProjectCard/ProjectCard.tsx';
+import { Project } from '../../types/project';
+import ProjectCard from '../../components/ProjectCard/ProjectCard';
 import './styles.css';
+
+function useWindowSize(): [number, number] {
+  const [size, setSize] = useState<[number, number]>([1280, 800]);
+  useEffect(() => {
+    const onResize = () => setSize([window.innerWidth, window.innerHeight]);
+    onResize();
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return size;
+}
+
+function getGridDimensions(width: number, numProjects: number) {
+  let COLS = 12;
+  if (width < 900) COLS = 6;
+  else if (width < 1200) COLS = 8;
+  const ROWS = Math.max(4, Math.ceil((numProjects * 3) / COLS) + 2);
+  return { COLS, ROWS };
+}
 
 type Placement = {
   projectIdx: number;
@@ -14,74 +32,83 @@ type Placement = {
   colSpan: number;
 };
 
-const SHAPES: [number, number][] = [
-  [2, 2],
-  [2, 1],
-  [3, 2],
-  [1, 2],
-  [2, 3],
-];
-const TOP_SHAPES: [number, number][] = [
-  [2, 2],
-  [1, 2],
-  [2, 1],
-];
-const masonryBreakpoints = { default: 3, 900: 3, 600: 2 };
-
-function useWindowSize() {
-  const [size, setSize] = useState<[number, number]>([
-    window.innerWidth,
-    window.innerHeight,
-  ]);
-  useEffect(() => {
-    const onResize = () => setSize([window.innerWidth, window.innerHeight]);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-  return size;
-}
-
-function getGridDimensions(width: number, count: number) {
-  const COLS = width < 600 ? 3 : width < 1024 ? 5 : 8;
-  const rowsPerCol = Math.ceil(count / COLS) || 1;
-  return { COLS, ROWS: Math.max(5, rowsPerCol * 2) };
-}
-
-function buildPlacements(projects: Project[], COLS: number, ROWS: number) {
-  const taken = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
-  const owner = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+function buildPlacements(
+  projects: Project[],
+  COLS: number,
+  ROWS: number
+): Placement[] {
+  const taken: boolean[][] = Array.from({ length: ROWS }, () =>
+    Array(COLS).fill(false)
+  );
+  const owner: (number | null)[][] = Array.from({ length: ROWS }, () =>
+    Array(COLS).fill(null)
+  );
   const placements: Placement[] = [];
 
-  const occupy = (p: Placement, id: number) => {
-    for (let r = 0; r < p.rowSpan; r++)
-      for (let c = 0; c < p.colSpan; c++) {
-        taken[p.row + r][p.col + c] = true;
-        owner[p.row + r][p.col + c] = id;
+  const TOP_SHAPES: [number, number][] = [
+    [2, 1],
+    [3, 1],
+    [3, 1],
+  ];
+  const SHAPES: [number, number][] = [
+    [3, 2],
+    [2, 2],
+    [4, 1],
+    [3, 1],
+    [2, 1],
+  ];
+
+  const fits = (r: number, c: number, cs: number, rs: number) => {
+    if (r + rs > ROWS || c + cs > COLS) return false;
+    for (let y = r; y < r + rs; y++) {
+      for (let x = c; x < c + cs; x++) {
+        if (taken[y][x]) return false;
       }
+    }
+    return true;
+  };
+
+  const occupy = (id: number, r: number, c: number, cs: number, rs: number) => {
+    for (let y = r; y < r + rs; y++) {
+      for (let x = c; x < c + cs; x++) {
+        taken[y][x] = true;
+        owner[y][x] = id;
+      }
+    }
   };
 
   const placeOne = (
     projectIdx: number,
-    prefRow: number,
-    [w, h]: [number, number]
+    startRow: number,
+    pref: [number, number]
   ) => {
-    for (let row = prefRow; row < ROWS; row++) {
-      for (let col = 0; col < COLS; col++) {
-        if (row + h > ROWS || col + w > COLS) continue;
-        let fits = true;
-        for (let r = 0; r < h && fits; r++)
-          for (let c = 0; c < w; c++) if (taken[row + r][col + c]) fits = false;
-        if (!fits) continue;
-        const p: Placement = { projectIdx, row, col, rowSpan: h, colSpan: w };
-        occupy(p, placements.length);
-        placements.push(p);
-        return true;
+    const candidates: [number, number][] = [
+      pref,
+      [Math.min(pref[0], COLS), 1],
+      [2, 1],
+      [1, 1],
+    ];
+    for (const [cs, rs] of candidates) {
+      for (let r = startRow; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (fits(r, c, cs, rs)) {
+            const id = placements.length;
+            occupy(id, r, c, cs, rs);
+            placements.push({
+              projectIdx,
+              row: r,
+              col: c,
+              colSpan: cs,
+              rowSpan: rs,
+            });
+            return true;
+          }
+        }
       }
     }
     return false;
   };
 
-  // reserve header area
   for (let c = Math.max(COLS - 4, 0); c < COLS; c++) taken[0][c] = true;
 
   let pi = 0;
@@ -95,11 +122,9 @@ function buildPlacements(projects: Project[], COLS: number, ROWS: number) {
     placeOne(pi, 1, SHAPES[(shapeIdx++ + bias) % SHAPES.length]);
   }
 
-  // expand into gaps (measured)
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       if (taken[r][c]) continue;
-
       const leftId = c > 0 ? owner[r][c - 1] : null;
       const upId = r > 0 ? owner[r - 1][c] : null;
 
@@ -140,20 +165,19 @@ function buildPlacements(projects: Project[], COLS: number, ROWS: number) {
 
 const Projects: React.FC = () => {
   const navigate = useNavigate();
-  const [projects, setProjects] = useState<Project[]>([]);
+  const projects = apiService.getProjectsSync();
   const [width, height] = useWindowSize();
-
-  useEffect(() => {
-    apiService
-      .getProjects()
-      .then(setProjects)
-      .catch(e => console.error('Failed to load projects:', e));
-  }, []);
 
   const handleProjectClick = useCallback(
     (id: string) =>
       navigate({ to: '/project/$projectId', params: { projectId: id } }),
     [navigate]
+  );
+
+  const { COLS, ROWS } = getGridDimensions(width, projects.length);
+  const placements = useMemo(
+    () => buildPlacements(projects, COLS, ROWS),
+    [projects, COLS, ROWS]
   );
 
   if (width < 600) {
@@ -166,12 +190,8 @@ const Projects: React.FC = () => {
               A showcase of my favorite projects.
             </p>
           </div>
-          <Masonry
-            breakpointCols={masonryBreakpoints}
-            className="masonry-grid"
-            columnClassName="masonry-grid_column"
-          >
-            {projects.map((proj, idx) => (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
+            {projects.map(proj => (
               <ProjectCard
                 key={proj.id}
                 project={proj}
@@ -181,14 +201,12 @@ const Projects: React.FC = () => {
                 handleDelete={() => {}}
               />
             ))}
-          </Masonry>
+          </div>
         </section>
       </div>
     );
   }
 
-  const { COLS, ROWS } = getGridDimensions(width, projects.length);
-  const placements = buildPlacements(projects, COLS, ROWS);
   const rowHeight = Math.max(180, Math.floor(height / 4));
 
   return (

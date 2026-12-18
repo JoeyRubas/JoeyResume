@@ -404,7 +404,7 @@ function generateId(): string {
 
 export const mockSkills: Skill[] = [
   {
-    id: generateId(),
+    id: 'python',
     name: 'Python',
     description: "This is my goto language, I've been programming in Python for a solid 8 years",
     skillLevel: SkillLevel.Expert,
@@ -412,7 +412,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'django',
     name: 'Django',
     description: 'I have 3 years of experience building web applications with Django',
     skillLevel: SkillLevel.Intermediate,
@@ -420,7 +420,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'html',
     name: 'HTML',
     description: 'I have 5 years of experience creating web markup and structures',
     skillLevel: SkillLevel.Intermediate,
@@ -428,7 +428,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'css',
     name: 'CSS',
     description: 'I have 5 years of experience styling web applications and creating responsive designs',
     skillLevel: SkillLevel.Intermediate,
@@ -436,7 +436,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'javascript',
     name: 'JavaScript',
     description: 'I have 4 years of experience with JavaScript for frontend and backend development',
     skillLevel: SkillLevel.Intermediate,
@@ -444,7 +444,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'typescript',
     name: 'TypeScript',
     description: 'I have medium experience with TypeScript for type-safe JavaScript development',
     skillLevel: SkillLevel.Intermediate,
@@ -452,7 +452,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'react',
     name: 'React',
     description: ",I'm new to React but excited to build modern user interfaces",
     skillLevel: SkillLevel.Basic,
@@ -460,7 +460,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'vue',
     name: 'Vue',
     description: "I'm new to Vue.js and learning this progressive framework",
     skillLevel: SkillLevel.Basic,
@@ -468,7 +468,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'express-js',
     name: 'Express.js',
     description: "I'm new to Express.js for building Node.js web applications",
     skillLevel: SkillLevel.Basic,
@@ -476,7 +476,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'azure',
     name: 'Azure',
     description: "I have medium experience with Microsoft Azure cloud services",
     skillLevel: SkillLevel.Intermediate,
@@ -484,7 +484,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: false
   },
   {
-    id: generateId(),
+    id: 'digital-ocean',
     name: 'Digital Ocean',
     description: "I have medium experience with Digital Ocean cloud infrastructure",
     skillLevel: SkillLevel.Intermediate,
@@ -492,7 +492,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: false
   },
   {
-    id: generateId(),
+    id: 'linode',
     name: 'Linode',
     description: "I have medium experience with Linode cloud hosting services",
     skillLevel: SkillLevel.Intermediate,
@@ -500,7 +500,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: false
   },
   {
-    id: generateId(),
+    id: 'aws',
     name: 'AWS',
     description: "I have novice experience with Amazon Web Services",
     skillLevel: SkillLevel.Novice,
@@ -508,7 +508,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: false
   },
   {
-    id: generateId(),
+    id: 'google-cloud',
     name: 'Google Cloud',
     description: "I have novice experience with Google Cloud Platform",
     skillLevel: SkillLevel.Novice,
@@ -516,7 +516,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: false
   },
   {
-    id: generateId(),
+    id: 'ci-cd',
     name: 'CI/CD',
     description: "I have medium experience with continuous integration and deployment pipelines",
     skillLevel: SkillLevel.Intermediate,
@@ -524,7 +524,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'infrastructure-as-code',
     name: 'Infrastructure as Code',
     description: "I have medium experience with infrastructure automation and provisioning",
     skillLevel: SkillLevel.Intermediate,
@@ -532,7 +532,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'csharp',
     name: 'C#',
     description: "I have medium experience with C# and .NET development",
     skillLevel: SkillLevel.Intermediate,
@@ -540,7 +540,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'dotnet',
     name: '.NET',
     description: "I have medium experience with the .NET framework and ecosystem",
     skillLevel: SkillLevel.Intermediate,
@@ -548,7 +548,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'java',
     name: 'Java',
     description: "I have medium experience with Java programming and enterprise development",
     skillLevel: SkillLevel.Intermediate,
@@ -556,7 +556,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: true
   },
   {
-    id: generateId(),
+    id: 'docker',
     name: 'Docker',
     description: "I have medium experience with containerization and Docker deployment",
     skillLevel: SkillLevel.Intermediate,
@@ -564,7 +564,7 @@ export const mockSkills: Skill[] = [
     canTrackInGitHub: false
   },
   {
-    id: generateId(),
+    id: 'github-actions',
     name: 'GitHub Actions',
     description: "I have medium experience with GitHub Actions for CI/CD workflows",
     skillLevel: SkillLevel.Intermediate,
@@ -575,11 +575,9 @@ export const mockSkills: Skill[] = [
 
 // Removed duplicate mockProjects and generateProjectId definitions
 
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export const mockApi = {
   getSkills: async (): Promise<Skill[]> => {
-    await delay(300); // Simulate network delay
     return [...mockSkills];
   },
 
@@ -602,7 +600,6 @@ export const mockApi = {
     return { ...newProject };
   },
   editProject: async (project: Project): Promise<Project> => {
-    await delay(300);
     const index = mockProjects.findIndex(p => p.id === project.id);
     if (index === -1) {
       throw new Error(`Project with id ${project.id} not found`);
@@ -611,7 +608,6 @@ export const mockApi = {
     return { ...project };
   },
   deleteProject: async (id: string): Promise<boolean> => {
-    await delay(300);
     const index = mockProjects.findIndex(p => p.id === id);
     if (index === -1) {
       throw new Error(`Project with id ${id} not found`);
@@ -621,7 +617,6 @@ export const mockApi = {
   },
 
   getSkill: async (id: string): Promise<Skill> => {
-    await delay(200);
     const skill = mockSkills.find(s => s.id === id);
     if (!skill) {
       throw new Error(`Skill with id ${id} not found`);
@@ -629,3 +624,4 @@ export const mockApi = {
     return { ...skill };
   }
 };
+

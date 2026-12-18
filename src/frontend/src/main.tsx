@@ -4,14 +4,12 @@ import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree.gen';
 import './styles.css';
 
-// Set up a Router instance
 const router = createRouter({
   routeTree,
   defaultPreload: 'intent',
   scrollRestoration: true,
 });
 
-// Register things for typesafety
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router;
@@ -20,9 +18,34 @@ declare module '@tanstack/react-router' {
 
 const rootElement = document.getElementById('app')!;
 
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement);
-  root.render(
-    <RouterProvider router={router} />
-  );
+async function boot() {
+  if (rootElement.hasChildNodes()) {
+    await router.load();
+    ReactDOM.hydrateRoot(rootElement, <RouterProvider router={router} />);
+  } else {
+    const root = ReactDOM.createRoot(rootElement);
+    root.render(<RouterProvider router={router} />);
+  }
+
+  const warmup = () => {
+    const paths = ['/', '/about', '/skills', '/projects', '/resume'];
+    const current = window.location.pathname.toLowerCase();
+    for (const to of paths) {
+      if (to !== current) {
+        router.preloadRoute({ to: to as '/' }).catch(() => {});
+      }
+    }
+  };
+
+  const ric = (window as Window & {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  }).requestIdleCallback;
+
+  if (typeof ric === 'function') {
+    ric(warmup, { timeout: 1500 });
+  } else {
+    globalThis.setTimeout(warmup, 400);
+  }
 }
+
+boot();

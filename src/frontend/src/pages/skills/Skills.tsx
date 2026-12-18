@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import apiService from '../../api/service';
 import { Skill } from '../../types/skill';
@@ -20,25 +20,7 @@ function deriveBand(s: Skill): 'Core' | 'Use' | 'Learning' {
 
 const Skills: React.FC = () => {
   const navigate = useNavigate();
-
-  const [skills, setSkills] = useState<Skill[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    loadSkills();
-  }, []);
-
-  const loadSkills = async () => {
-    setLoading(true);
-    try {
-      const skillsData = await apiService.getSkills();
-      setSkills(skillsData);
-    } catch (error) {
-      console.error('Failed to load skills:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const skills = apiService.getSkillsSync();
 
   const handleSkillClick = (skillId: string) => {
     navigate({ to: '/skill/$skillId', params: { skillId } });
@@ -93,71 +75,60 @@ const Skills: React.FC = () => {
         </div>
 
         <div className="hero-scroll-container">
-          <ScrollIndicator targetId={loading ? "" : "skills-core"} bottom="20px" />
+          <ScrollIndicator targetId="skills-core" bottom="20px" />
         </div>
       </section>
 
-      {loading ? (
-        <div className="skills-loading-container" style={{ minHeight: '30vh' }}>
-          <div className="spinner"></div>
-          <span style={{ color: '#667085', fontSize: '16px', fontWeight: 500 }}>
-            Loading skills data...
-          </span>
+      <section id="skills-core" className="group-section">
+        <h2 className="group-title">Core</h2>
+        <div className="skills-grid">
+          {grouped.Core.map(skill => (
+            <SkillCard
+              key={skill.id}
+              skill={skill}
+              isAuthenticated={false}
+              levelToString={levelToString}
+              handleSkillClick={handleSkillClick}
+              handleEdit={() => {}}
+              handleDelete={() => {}}
+            />
+          ))}
         </div>
-      ) : (
-        <>
-          <section id="skills-core" className="group-section">
-            <h2 className="group-title">Core</h2>
-            <div className="skills-grid">
-              {grouped.Core.map(skill => (
-                <SkillCard
-                  key={skill.id}
-                  skill={skill}
-                  isAuthenticated={false}
-                  levelToString={levelToString}
-                  handleSkillClick={handleSkillClick}
-                  handleEdit={() => {}}
-                  handleDelete={() => {}}
-                />
-              ))}
-            </div>
-          </section>
+      </section>
 
-          <section id="skills-use" className="group-section">
-            <h2 className="group-title">Use</h2>
-            <div className="skills-grid">
-              {grouped.Use.map(skill => (
-                <SkillCard
-                  key={skill.id}
-                  skill={skill}
-                  isAuthenticated={false}
-                  levelToString={levelToString}
-                  handleSkillClick={handleSkillClick}
-                  handleEdit={() => {}}
-                  handleDelete={() => {}}
-                />
-              ))}
-            </div>
-          </section>
+      <section id="skills-use" className="group-section">
+        <h2 className="group-title">Use</h2>
+        <div className="skills-grid">
+          {grouped.Use.map(skill => (
+            <SkillCard
+              key={skill.id}
+              skill={skill}
+              isAuthenticated={false}
+              levelToString={levelToString}
+              handleSkillClick={handleSkillClick}
+              handleEdit={() => {}}
+              handleDelete={() => {}}
+            />
+          ))}
+        </div>
+      </section>
 
-          <section id="skills-learning" className="group-section last">
-            <h2 className="group-title">Learning</h2>
-            <div className="skills-grid">
-              {grouped.Learning.map(skill => (
-                <SkillCard
-                  key={skill.id}
-                  skill={skill}
-                  isAuthenticated={false}
-                  levelToString={levelToString}
-                  handleSkillClick={handleSkillClick}
-                  handleEdit={() => {}}
-                  handleDelete={() => {}}
-                />
-              ))}
-            </div>
-          </section>
-        </>
-      )}
+      <section id="skills-learning" className="group-section last">
+        <h2 className="group-title">Learning</h2>
+        <div className="skills-grid">
+          {grouped.Learning.map(skill => (
+            <SkillCard
+              key={skill.id}
+              skill={skill}
+              isAuthenticated={false}
+              levelToString={levelToString}
+              handleSkillClick={handleSkillClick}
+              handleEdit={() => {}}
+              handleDelete={() => {}}
+            />
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

@@ -1,16 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useParams, useNavigate } from '@tanstack/react-router';
-import {
-  Box,
-  Paper,
-  Typography,
-  IconButton,
-  Chip,
-  CircularProgress,
-  Alert,
-} from '@mui/material';
 import apiService from '../../api/service';
-import { Skill, SkillLevel } from '../../types/skill';
+import { SkillLevel } from '../../types/skill';
 import LanguageStatsChart from '../../components/LanguageStatsChart';
 import './styles.css';
 
@@ -31,161 +22,73 @@ function levelToString(level: number): string {
   }
 }
 
+function getLevelClass(level: number): string {
+  const classes = [
+    'level-basic',
+    'level-novice',
+    'level-intermediate',
+    'level-advanced',
+    'level-expert',
+  ];
+  return classes[level] || 'level-basic';
+}
+
 const SkillDetail: React.FC = () => {
   const { skillId } = useParams({ from: '/skill/$skillId' });
   const navigate = useNavigate();
-  const [skill, setSkill] = useState<Skill | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    loadSkill();
-  }, [skillId]);
-
-  const loadSkill = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const skillData = await apiService.getSkill(skillId);
-      setSkill(skillData);
-    } catch (error) {
-      console.error('Error loading skill:', error);
-      setError('Failed to load skill details');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const skill = apiService.getSkillSync(skillId);
 
   const handleBackClick = () => {
     navigate({ to: '/skills' });
   };
 
-  const getChipColor = (level: number) => {
-    const chipColors = ['default', 'primary', 'secondary', 'success', 'error'];
-    return chipColors[level] || 'default';
-  };
-
-  if (loading) {
-    return (
-      <Box
-        className="skill-detail-container"
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '60vh',
-        }}
-      >
-        <CircularProgress />
-      </Box>
-    );
-  }
-
-  if (error) {
-    return (
-      <Box className="skill-detail-container">
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-          <IconButton onClick={handleBackClick} sx={{ mr: 2 }} color="primary">
-            ←
-          </IconButton>
-          <Typography variant="h5">Back to Skills</Typography>
-        </Box>
-        <Alert severity="error">{error}</Alert>
-      </Box>
-    );
-  }
-
   if (!skill) {
     return (
-      <Box className="skill-detail-container">
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-          <IconButton onClick={handleBackClick} sx={{ mr: 2 }} color="primary">
-            ←
-          </IconButton>
-          <Typography variant="h5">Back to Skills</Typography>
-        </Box>
-        <Alert severity="warning">Skill not found</Alert>
-      </Box>
+      <div className="skill-detail-container">
+        <div className="skill-detail-back-row">
+          <button
+            type="button"
+            onClick={handleBackClick}
+            className="skill-back-btn"
+          >
+            ← Back to Skills
+          </button>
+        </div>
+        <div className="skill-alert-warning">Skill not found</div>
+      </div>
     );
   }
 
   return (
-    <Box className="skill-detail-container">
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 4 }}>
-        <IconButton
+    <div className="skill-detail-container">
+      <div className="skill-detail-back-row">
+        <button
+          type="button"
           onClick={handleBackClick}
-          sx={{ mr: 2 }}
-          color="primary"
-          size="large"
+          className="skill-back-btn"
         >
-          ←
-        </IconButton>
-        <Typography variant="h4" color="primary.main" fontWeight={600}>
-          Back to Skills
-        </Typography>
-      </Box>
+          ← Back to Skills
+        </button>
+      </div>
 
-      <Paper elevation={3} className="skill-detail-card">
-        <Box sx={{ p: 4 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              mb: 3,
-            }}
-          >
-            <Typography
-              variant="h2"
-              component="h1"
-              sx={{
-                fontWeight: 'bold',
-                color: 'text.primary',
-                fontSize: { xs: '2rem', sm: '2.5rem', md: '3rem' },
-              }}
-            >
-              {skill.name}
-            </Typography>
-            <Chip
-              label={levelToString(skill.skillLevel)}
-              color={getChipColor(skill.skillLevel) as any}
-              size="medium"
-              variant="filled"
-              sx={{
-                fontWeight: 600,
-                fontSize: '1rem',
-                padding: '8px 16px',
-                height: 'auto',
-              }}
-            />
-          </Box>
+      <article className="skill-detail-card">
+        <div className="skill-detail-header">
+          <h1 className="skill-detail-title">{skill.name}</h1>
+          <span className={`skill-level-chip ${getLevelClass(skill.skillLevel)}`}>
+            {levelToString(skill.skillLevel)}
+          </span>
+        </div>
 
-          <Typography
-            variant="h6"
-            color="text.secondary"
-            sx={{ mb: 4, fontWeight: 500 }}
-          ></Typography>
+        <p className="skill-detail-description">{skill.description}</p>
+      </article>
 
-          <Typography
-            variant="body1"
-            sx={{
-              lineHeight: 1.8,
-              fontSize: '1.125rem',
-            }}
-          >
-            {skill.description}
-          </Typography>
-        </Box>
-      </Paper>
-      
-      {/* Only show GitHub stats for skills that can be tracked in GitHub */}
       {skill.canTrackInGitHub && (
-        <LanguageStatsChart 
-          languageName={skill.name} 
-          gitHubAlias={skill.gitHubAlias} 
+        <LanguageStatsChart
+          languageName={skill.name}
+          gitHubAlias={skill.gitHubAlias}
         />
       )}
-    </Box>
+    </div>
   );
 };
 
